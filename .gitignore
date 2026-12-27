@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Local / unnecessary docs & archives
+doc/
+*.zip
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

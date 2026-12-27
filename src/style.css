@@ -1,0 +1,86 @@
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);background:#101a33;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{position:relative;background:#101a33;font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#world{display:block;width:100%;height:100%}
+button{font:700 14px system-ui,sans-serif;border:0;border-radius:10px;padding:10px 14px;background:var(--paper);color:var(--ink);cursor:pointer;touch-action:none}
+button.on{background:#ffcf33;color:#101a33}
+.hud{position:absolute}
+#top{top:10px;left:10px;right:150px;display:flex;flex-wrap:wrap;gap:8px}
+#goal{width:100%;color:#fff;font-weight:700;text-shadow:0 1px 4px #000}
+#map{top:10px;right:10px;width:130px;height:130px;border-radius:50%;border:3px solid #fff;background:#223a2c}
+#pad{bottom:12px;left:12px;display:grid;grid-template-columns:repeat(3,52px);gap:6px}
+#pad button{height:52px;opacity:.85}
+#boost{bottom:12px;right:12px;display:grid;gap:6px}
+#card{position:absolute;inset:0;margin:auto;width:min(520px,92%);height:fit-content;max-height:88%;overflow:auto;background:var(--paper);color:var(--ink);border-radius:16px;padding:22px;box-shadow:0 20px 60px #0008;z-index:2;line-height:1.5;user-select:text}
+#card[hidden]{display:none}
+#card h2{margin:0 0 8px;outline:0}
+#card a{color:inherit}
+#menu{top:62px;left:10px;width:270px;max-height:70%;overflow:auto;background:var(--paper);color:var(--ink);border-radius:12px;padding:12px;z-index:1;line-height:1.7;font-size:14px}
+#menu[hidden]{display:none}
+#menu button{border:1px solid #8886;margin-bottom:6px}
+#menu button.on{background:#ffcf33}
+#debug{position:absolute;right:10px;top:150px;margin:0;padding:8px;background:#000a;color:#8f8;font:12px monospace;pointer-events:none}
+#debug[hidden]{display:none}
+#toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:#000b;color:#fff;padding:8px 14px;border-radius:8px;font-size:14px}
+#toast[hidden]{display:none}
+#card button:disabled{opacity:.4}
+#card progress{display:block;width:100%;margin-bottom:10px}
+#hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#hud[hidden],#map[hidden],#goal[hidden]{display:none}
+#map{width:clamp(96px,24vmin,150px);height:auto;aspect-ratio:1;border-color:#7ee8ff88;background:#081420aa}
+#top button{background:#081420aa;color:#e8f6ff}
+#goal{font-size:13px}
+#pad,#boost{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+@media (max-width:520px){#pad{grid-template-columns:repeat(3,46px)}#pad button{height:44px;padding:4px}}
+#score{align-self:center;background:#ffcf33;color:#101a33;border-radius:999px;padding:6px 12px;font-weight:800}
+#pts{position:absolute;left:50%;top:28%;transform:translateX(-50%);color:#ffdf66;font-weight:800;font-size:28px;text-shadow:0 2px 8px #000;pointer-events:none}
+#pts[hidden]{display:none}
+
+/* Night cockpit glass */
+button,#card,#menu,#toast{background:rgba(6,14,24,.88);color:#e8f6ff;border:1px solid rgba(126,232,255,.25);border-radius:10px;font-variant-numeric:tabular-nums}
+#card,#menu{backdrop-filter:blur(14px);border-top:2px solid #7ee8ff;box-shadow:0 16px 48px #0009}
+#card{border-radius:12px}
+button:hover:not(:disabled){border-color:#7ee8ff}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible{outline:2px solid #7ee8ff;outline-offset:2px}
+button.on,#menu button.on{background:#ffcf33;color:#101a33;border-color:#ffcf33}
+button:disabled{cursor:default}
+
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:12px 0}
+kbd{border:1px solid #7ee8ff66;border-bottom-width:3px;border-radius:5px;padding:0 7px;color:#ffcf33}
+.row{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px 12px;border-left:4px solid var(--c);background:#ffffff0a;border-radius:6px}
+.row div{flex:1}
+.row small{color:#7ee8ff}
+#card a.btn{display:inline-block;padding:8px 12px;border:1px solid #7ee8ff;border-radius:10px;text-decoration:none;font-weight:700}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+
+#card.landing{margin:auto auto auto 16px;width:min(440px,calc(100% - 32px));max-height:94%}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stats span{border:1px solid #7ee8ff44;border-radius:6px;padding:2px 10px;font-family:ui-monospace,monospace}
+
+meter{width:100%}
+
+/* Hangar selection */
+body.baying .hud,body.baying #hud,body.baying #pts,body.baying #toast,body.baying #debug{display:none!important}
+#bay{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(680px,calc(100% - 20px));max-height:62%;overflow:auto;padding:16px;text-align:center;color:#e8f6ff;z-index:2;background:rgba(6,14,24,.82);border:1px solid rgba(126,232,255,.25);border-top:2px solid #7ee8ff;border-radius:12px;box-shadow:0 16px 48px #0009;backdrop-filter:blur(14px)}
+#bay[hidden]{display:none}
+.bay-eyebrow{margin:0;font:600 11px ui-monospace,monospace;letter-spacing:.42em;color:#7ee8ff}
+#bay h2{margin:2px 0 12px;font-size:22px;letter-spacing:.03em;text-shadow:0 0 18px #7ee8ff66}
+.bay-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#bay [data-plane]{text-align:left;font-weight:400;padding:12px 14px;display:flex;flex-direction:column;gap:4px;background:#0d1d2ecc}
+#bay [data-plane] b{font-size:16px;letter-spacing:.04em}
+.about{color:#b9cde0;font-size:13px}
+#bay [data-plane] .keys{margin:6px 0 0;align-items:center;font:11px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:#b9cde0}
+.pips{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.pips i{height:5px;background:#7ee8ff22}
+.pips i.full{background:#7ee8ff}
+.picked .pips i.full{background:#ffcf33;box-shadow:0 0 6px #ffcf33aa}
+#bay [data-plane].picked{border-color:#ffcf33;box-shadow:0 0 0 1px #ffcf33,0 0 22px #ffcf3355}
+.picked b{color:#ffcf33}
+.bay-hint{margin:10px 0 0;font-size:12px;color:#b9cde0}
+.bay-actions{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap}
+#bayGo{font-size:16px;padding:12px 28px;letter-spacing:.03em}
+#bayGo:disabled{opacity:.5}
+.bay-actions a{color:#7ee8ff}
+@media (max-width:520px){#bay{padding:12px}.about{display:none}#bay [data-plane] .keys{gap:4px 8px;letter-spacing:0}}
