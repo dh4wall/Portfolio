@@ -1,104 +1,294 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dhawal Shinde — Flight Portfolio</title>
-<meta name="description" content="Portfolio of Dhawal Shinde, software developer in Pune. Fly a night city or read it directly.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Dhawal Shinde — Flight Portfolio">
-<meta property="og:description" content="Portfolio of Dhawal Shinde, software developer in Pune. Fly a night city or read it directly.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dhawal Shinde — Flight Portfolio</title>
+  <meta name="description"
+    content="Portfolio of Dhawal Shinde, software developer in Pune. Fly a night city or read it directly.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dhawal Shinde — Flight Portfolio">
+  <meta property="og:description"
+    content="Portfolio of Dhawal Shinde, software developer in Pune. Fly a night city or read it directly.">
+  <meta name="claude:search"
+    content="A portfolio website played as a 3D flight game. Visitors fly a plane over a city to landmarks that reveal profile sections, use autopilot, or read everything at once.">
 </head>
+
 <body>
-<noscript><p style="color:#fff;padding:20px">This game needs JavaScript. <a href="./pages/all.html" style="color:#7ee8ff">Read the portfolio instead</a>.</p></noscript>
-<script>if (!document.createElement("canvas").getContext("webgl2")) location.replace("./pages/all.html");</script>
-<div id="boot" role="status">
-<style>
-#boot{position:fixed;inset:0;z-index:10;display:flex;overflow:auto;padding:24px 16px;background:linear-gradient(#03060f 0%,#081426 55%,#14284a 100%);color:#e8f6ff;font:14px/1.5 system-ui,sans-serif;transition:opacity .6s}
-#boot.gone{opacity:0;pointer-events:none}
-#boot .sky{position:fixed;left:0;bottom:0;width:100%;height:42%;pointer-events:none}
-#boot .box{position:relative;width:min(560px,100%);margin:auto;text-align:center}
-#boot .eyebrow{margin:0;font:600 12px ui-monospace,monospace;letter-spacing:.42em;color:#7ee8ff}
-#boot h1{margin:6px 0 22px;font-size:clamp(30px,7vw,52px);line-height:1.1;font-weight:900;letter-spacing:.04em;text-shadow:0 0 18px #7ee8ff80,0 0 48px #35b8ff55}
-#boot .panel{text-align:left;padding:18px 20px;background:rgba(6,14,24,.86);border:1px solid rgba(126,232,255,.25);border-top:2px solid #7ee8ff;border-radius:12px;box-shadow:0 16px 48px #0009}
-#boot .status{display:flex;justify-content:space-between;gap:12px;font:12px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#7ee8ff}
-#boot .status output{color:#ffcf33}
-#boot .bar{position:relative;height:6px;margin:8px 0 18px;overflow:hidden;background:#7ee8ff1f}
-#boot .bar i{position:absolute;inset:0;background:#ffcf33;box-shadow:0 0 12px #ffcf33;transform-origin:left;transform:scaleX(.08);transition:transform .6s}
-#boot .bar b{position:absolute;top:0;bottom:0;width:30%;background:linear-gradient(90deg,transparent,#fffc,transparent);animation:sweep 1.4s linear infinite}
-#boot dl{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:10px 12px;align-items:center;margin:0}
-#boot dt{margin:0}
-#boot dd{margin:0;color:#b9cde0}
-#boot kbd{display:inline-block;min-width:52px;text-align:center;border:1px solid #7ee8ff66;border-bottom-width:3px;border-radius:5px;padding:1px 7px;font:700 12px ui-monospace,monospace;color:#ffcf33}
-#boot .tip{margin:16px 0 0;padding-top:12px;border-top:1px solid #7ee8ff30;min-height:4em;color:#e8f6ff}
-#boot a{display:inline-block;margin-top:16px;padding:8px 14px;border:1px solid #7ee8ff66;border-radius:10px;background:#060e18cc;color:#e8f6ff;text-decoration:none;font-weight:700}
-#boot a:hover,#boot a:focus-visible{border-color:#7ee8ff}
-@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
-@media (max-width:520px){#boot dl{grid-template-columns:auto 1fr}}
-@media (prefers-reduced-motion:reduce){#boot .bar b{display:none}}
-</style>
-<svg class="sky" id="bootSky" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
-<div class="box">
-<p class="eyebrow">FLIGHT PORTFOLIO</p>
-<h1>DHAWAL SHINDE</h1>
-<div class="panel">
-<div class="status"><span id="bootText">Fuelling up</span><output id="bootPct">8%</output></div>
-<div class="bar"><i id="bootBar"></i><b></b></div>
-<dl>
-<dt><kbd>E</kbd></dt><dd>Start engine</dd>
-<dt><kbd>W / S</kbd></dt><dd>Speed and brake</dd>
-<dt><kbd>Arrows</kbd></dt><dd>Pitch and roll</dd>
-<dt><kbd>A / D</kbd></dt><dd>Rudder</dd>
-<dt><kbd>G</kbd></dt><dd>Landing gear</dd>
-<dt><kbd>Touch</kbd></dt><dd>On-screen buttons</dd>
-</dl>
-<p class="tip" id="bootTip">Fly through glowing rings to earn points and unlock intel.</p>
-</div>
-<a href="./pages/all.html">Skip to Standard Mode</a>
-</div>
-<script>
-(() => {
-  const $ = id => document.getElementById(id);
-  // Night skyline, drawn here so it shows before the game has downloaded.
-  let seed = 7, art = '';
-  const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  for (let x = 0; x < 1200;) {
-    const w = 34 + rand() * 46, h = 40 + rand() * (rand() > .85 ? 220 : 120), top = 300 - h;
-    art += `<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="#060c19"/><rect x="${x}" y="${top}" width="${w}" height="1.5" fill="#7ee8ff" opacity=".35"/>`;
-    for (let y = top + 10; y < 290; y += 14) for (let c = x + 7; c < x + w - 8; c += 12) if (rand() > .78) art += `<rect x="${c}" y="${y}" width="4" height="6" fill="${rand() > .3 ? '#ffcf33' : '#7ee8ff'}" opacity="${(.25 + rand() * .55).toFixed(2)}"/>`;
-    x += w + 3;
-  }
-  $('bootSky').innerHTML = art;
-  const tips = [
-    'Fly through glowing rings to earn points and unlock intel.',
-    'Soft landing is on: line up with the runway, ease off the speed and let the plane settle.',
-    'To take off: press E, hold W, then press the up arrow.',
-    'Press B for the Intel Shop and L for the hangar.'
-  ];
-  let n = 0;
-  const timer = setInterval(() => { $('bootTip').textContent = tips[++n % tips.length]; }, 3500);
-  window.boot = {
-    step(percent, text) { $('bootBar').style.transform = `scaleX(${percent / 100})`; $('bootPct').textContent = `${percent}%`; $('bootText').textContent = text; },
-    done() { this.step(100, 'Cleared for takeoff'); clearInterval(timer); $('boot').classList.add('gone'); setTimeout(() => $('boot').remove(), 700); },
-    fail() { clearInterval(timer); $('bootText').textContent = 'Could not load. Use Standard Mode.'; }
-  };
-})();
-</script>
-</div>
-<canvas id="world"></canvas>
-<canvas id="hud"></canvas>
-<div class="hud" id="top"><button id="cog" aria-label="Settings and controls"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-3px"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button> <button id="shop">Intel Shop (B)</button> <span id="score">0 pts</span> <button id="all">Standard Mode</button><div id="goal"></div></div>
-<div class="hud" id="menu" hidden>
-<p>W / S speed and brake<br>A / D rudder<br>Numpad 8 / 5 nose down / up<br>Numpad 4 / 6 roll<br>Arrows: backup for numpad<br>E engine, G landing gear<br>Drag to look, scroll to zoom, right-click for camera</p>
-<button id="loadout">Loadout (L)</button> <button id="auto">Autopilot: off</button> <button id="engine">Engine</button> <button id="gear" class="on">Gear</button> <button id="wind" class="on">Wind</button> <button id="soft">Landing: Soft</button> <button id="cam">Camera: chase</button> <button id="touch">Touch controls</button> <button id="sound" class="on">Sound</button> <button id="hudbtn" class="on">HUD (H)</button> <button id="dbg">Debug</button> <label>Graphics <select id="quality"><option value="auto">Auto</option><option value="low">Low</option><option value="high">High</option></select></label>
-</div>
-<canvas class="hud" id="map" width="260" height="260"></canvas>
-<div class="hud" id="pad"><button data-k="rudl">Rud L</button><button data-k="down" aria-label="Nose down">▼</button><button data-k="rudr">Rud R</button><button data-k="left" aria-label="Roll left">◀&#xFE0E;</button><button data-k="up" aria-label="Nose up">▲</button><button data-k="right" aria-label="Roll right">▶&#xFE0E;</button></div>
-<div class="hud" id="boost"><button data-k="faster">Speed +</button><button data-k="slower">Speed −</button></div>
-<div id="card" role="dialog" hidden></div>
-<pre id="debug" hidden></pre>
-<div id="pts" role="status" hidden></div>
-<div id="toast" role="status" hidden>Graphics lowered to keep flying smooth</div>
-<script type="module" src="/src/boot.js"></script>
+  <noscript>
+    <p style="color:#fff;padding:20px">This game needs JavaScript. <a href="./pages/all.html" style="color:#7ee8ff">Read
+        the portfolio instead</a>.</p>
+  </noscript>
+  <script>if (!document.createElement("canvas").getContext("webgl2")) location.replace("./pages/all.html");</script>
+  <div id="boot" role="status">
+    <style>
+      #boot {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: flex;
+        overflow: auto;
+        padding: 24px 16px;
+        background: linear-gradient(#03060f 0%, #081426 55%, #14284a 100%);
+        color: #e8f6ff;
+        font: 14px/1.5 system-ui, sans-serif;
+        transition: opacity .6s
+      }
+
+      #boot.gone {
+        opacity: 0;
+        pointer-events: none
+      }
+
+      #boot .sky {
+        position: fixed;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 42%;
+        pointer-events: none
+      }
+
+      #boot .box {
+        position: relative;
+        width: min(560px, 100%);
+        margin: auto;
+        text-align: center
+      }
+
+      #boot .eyebrow {
+        margin: 0;
+        font: 600 12px ui-monospace, monospace;
+        letter-spacing: .42em;
+        color: #7ee8ff
+      }
+
+      #boot h1 {
+        margin: 6px 0 22px;
+        font-size: clamp(30px, 7vw, 52px);
+        line-height: 1.1;
+        font-weight: 900;
+        letter-spacing: .04em;
+        text-shadow: 0 0 18px #7ee8ff80, 0 0 48px #35b8ff55
+      }
+
+      #boot .panel {
+        text-align: left;
+        padding: 18px 20px;
+        background: rgba(6, 14, 24, .86);
+        border: 1px solid rgba(126, 232, 255, .25);
+        border-top: 2px solid #7ee8ff;
+        border-radius: 12px;
+        box-shadow: 0 16px 48px #0009
+      }
+
+      #boot .status {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font: 12px ui-monospace, monospace;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: #7ee8ff
+      }
+
+      #boot .status output {
+        color: #ffcf33
+      }
+
+      #boot .bar {
+        position: relative;
+        height: 6px;
+        margin: 8px 0 18px;
+        overflow: hidden;
+        background: #7ee8ff1f
+      }
+
+      #boot .bar i {
+        position: absolute;
+        inset: 0;
+        background: #ffcf33;
+        box-shadow: 0 0 12px #ffcf33;
+        transform-origin: left;
+        transform: scaleX(.08);
+        transition: transform .6s
+      }
+
+      #boot .bar b {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 30%;
+        background: linear-gradient(90deg, transparent, #fffc, transparent);
+        animation: sweep 1.4s linear infinite
+      }
+
+      #boot dl {
+        display: grid;
+        grid-template-columns: auto 1fr auto 1fr;
+        gap: 10px 12px;
+        align-items: center;
+        margin: 0
+      }
+
+      #boot dt {
+        margin: 0
+      }
+
+      #boot dd {
+        margin: 0;
+        color: #b9cde0
+      }
+
+      #boot kbd {
+        display: inline-block;
+        min-width: 52px;
+        text-align: center;
+        border: 1px solid #7ee8ff66;
+        border-bottom-width: 3px;
+        border-radius: 5px;
+        padding: 1px 7px;
+        font: 700 12px ui-monospace, monospace;
+        color: #ffcf33
+      }
+
+      #boot .tip {
+        margin: 16px 0 0;
+        padding-top: 12px;
+        border-top: 1px solid #7ee8ff30;
+        min-height: 4em;
+        color: #e8f6ff
+      }
+
+      #boot a {
+        display: inline-block;
+        margin-top: 16px;
+        padding: 8px 14px;
+        border: 1px solid #7ee8ff66;
+        border-radius: 10px;
+        background: #060e18cc;
+        color: #e8f6ff;
+        text-decoration: none;
+        font-weight: 700
+      }
+
+      #boot a:hover,
+      #boot a:focus-visible {
+        border-color: #7ee8ff
+      }
+
+      @keyframes sweep {
+        from {
+          transform: translateX(-100%)
+        }
+
+        to {
+          transform: translateX(340%)
+        }
+      }
+
+      @media (max-width:520px) {
+        #boot dl {
+          grid-template-columns: auto 1fr
+        }
+      }
+
+      @media (prefers-reduced-motion:reduce) {
+        #boot .bar b {
+          display: none
+        }
+      }
+    </style>
+    <svg class="sky" id="bootSky" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <div class="box">
+      <p class="eyebrow">FLIGHT PORTFOLIO</p>
+      <h1>DHAWAL SHINDE</h1>
+      <div class="panel">
+        <div class="status"><span id="bootText">Fuelling up</span><output id="bootPct">8%</output></div>
+        <div class="bar"><i id="bootBar"></i><b></b></div>
+        <dl>
+          <dt><kbd>E</kbd></dt>
+          <dd>Start engine</dd>
+          <dt><kbd>W / S</kbd></dt>
+          <dd>Speed and brake</dd>
+          <dt><kbd>Arrows</kbd></dt>
+          <dd>Down lifts the nose, sides roll</dd>
+          <dt><kbd>A / D</kbd></dt>
+          <dd>Rudder</dd>
+          <dt><kbd>G</kbd></dt>
+          <dd>Landing gear</dd>
+          <dt><kbd>Touch</kbd></dt>
+          <dd>On-screen buttons</dd>
+        </dl>
+        <p class="tip" id="bootTip">Fly through glowing rings to earn points and unlock intel.</p>
+      </div>
+      <a href="./pages/all.html">Skip to Standard Mode</a>
+    </div>
+    <script>
+      (() => {
+        const $ = id => document.getElementById(id);
+        // Night skyline, drawn here so it shows before the game has downloaded.
+        let seed = 7, art = '';
+        const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+        for (let x = 0; x < 1200;) {
+          const w = 34 + rand() * 46, h = 40 + rand() * (rand() > .85 ? 220 : 120), top = 300 - h;
+          art += `<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="#060c19"/><rect x="${x}" y="${top}" width="${w}" height="1.5" fill="#7ee8ff" opacity=".35"/>`;
+          for (let y = top + 10; y < 290; y += 14) for (let c = x + 7; c < x + w - 8; c += 12) if (rand() > .78) art += `<rect x="${c}" y="${y}" width="4" height="6" fill="${rand() > .3 ? '#ffcf33' : '#7ee8ff'}" opacity="${(.25 + rand() * .55).toFixed(2)}"/>`;
+          x += w + 3;
+        }
+        $('bootSky').innerHTML = art;
+        const tips = [
+          'Fly through glowing rings to earn points and unlock intel.',
+          'Soft landing is on: line up with the runway, ease off the speed and let the plane settle.',
+          'To take off: press E, hold W, then press the down arrow to lift the nose.',
+          'Press B for the Intel Shop and L for the hangar.'
+        ];
+        let n = 0;
+        const timer = setInterval(() => { $('bootTip').textContent = tips[++n % tips.length]; }, 3500);
+        window.boot = {
+          step(percent, text) { $('bootBar').style.transform = `scaleX(${percent / 100})`; $('bootPct').textContent = `${percent}%`; $('bootText').textContent = text; },
+          done() { this.step(100, 'Cleared for takeoff'); clearInterval(timer); $('boot').classList.add('gone'); setTimeout(() => $('boot').remove(), 700); },
+          fail() { clearInterval(timer); $('bootText').textContent = 'Could not load. Use Standard Mode.'; }
+        };
+      })();
+    </script>
+  </div>
+  <canvas id="world"></canvas>
+  <canvas id="hud"></canvas>
+  <div class="hud" id="top"><button id="cog" aria-label="Settings and controls"><svg viewBox="0 0 24 24" width="16"
+        height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-3px">
+        <circle cx="12" cy="12" r="3" />
+        <circle cx="12" cy="12" r="7" />
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" />
+      </svg></button> <button id="shop">Intel Shop (B)</button> <span id="score">0 pts</span> <button id="all">Standard
+      Mode</button>
+    <div id="goal"></div>
+  </div>
+  <div class="hud" id="menu" hidden>
+    <p>W / S speed and brake<br>A / D rudder<br>Numpad 8 / 5 nose down / up<br>Numpad 4 / 6 roll<br>Arrows: backup for
+      numpad<br>E engine, G landing gear<br>Drag to look, scroll to zoom, right-click for camera</p>
+    <button id="loadout">Loadout (L)</button> <button id="auto">Autopilot: off</button> <button
+      id="engine">Engine</button> <button id="gear" class="on">Gear</button> <button id="wind" class="on">Wind</button>
+    <button id="soft">Landing: Soft</button> <button id="cam">Camera: chase</button> <button id="touch">Touch
+      controls</button> <button id="sound" class="on">Sound</button> <button id="hudbtn" class="on">HUD (H)</button>
+    <button id="dbg">Debug</button> <label>Graphics <select id="quality">
+        <option value="auto">Auto</option>
+        <option value="low">Low</option>
+        <option value="high">High</option>
+      </select></label>
+  </div>
+  <canvas class="hud" id="map" width="260" height="260"></canvas>
+  <div class="hud" id="pad"><button data-k="rudl">Rud L</button><button data-k="down"
+      aria-label="Nose down">▼</button><button data-k="rudr">Rud R</button><button data-k="left"
+      aria-label="Roll left">◀&#xFE0E;</button><button data-k="up" aria-label="Nose up">▲</button><button data-k="right"
+      aria-label="Roll right">▶&#xFE0E;</button></div>
+  <div class="hud" id="boost"><button data-k="faster">Speed +</button><button data-k="slower">Speed −</button></div>
+  <div id="card" role="dialog" hidden></div>
+  <pre id="debug" hidden></pre>
+  <div id="pts" role="status" hidden></div>
+  <div id="toast" role="status" hidden>Graphics lowered to keep flying smooth</div>
+  <script type="module" src="/src/boot.js"></script>
 </body>
+
 </html>
