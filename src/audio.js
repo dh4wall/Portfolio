@@ -1,3 +1,5 @@
+import { unlockVoice, voiceEvent, updateVoice } from './voice.js';
+
 let depth, startAt = -9, chop, lfo, whistle, peak = 0, popped = 0, beeped = 0;
 let ctx, master, engine, tone, sub, cut, wind, rumble, noise, muted = false;
 
@@ -14,6 +16,7 @@ function loop(type, frequency) {
 }
 
 export function unlock() {
+  unlockVoice();
   if (ctx) {
     if (ctx.state !== 'running') ctx.resume();
     return;
@@ -56,6 +59,7 @@ export function toggleSound() {
 
 export function updateAudio({ running, thr, speed, turbulence, paused, stall, crippled, jet }) {
   if (!ctx) return;
+  updateVoice(muted, paused);
   const set = (param, value) => param.setTargetAtTime(value, ctx.currentTime, .1);
   const rpm = 42 + thr * 55 + speed * 12;
   set(master.gain, muted ? 0 : paused ? .25 : .7);
@@ -117,6 +121,7 @@ function note(frequency, level, length, delay, end = frequency) {
 
 export function sfx(name) {
   if (!ctx) return;
+  voiceEvent(name);
   if (name === 'chime') [523, 659, 784, 1047].forEach((f, i) => note(f, .18, .7, i * .09));
   if (name === 'touch' || name === 'hard') {
     burst('bandpass', 2400, 1200, name === 'hard' ? .5 : .25, .22);
@@ -153,5 +158,5 @@ export function sfx(name) {
   }
 }
 
-for (const type of ['pointerdown', 'keydown']) addEventListener(type, unlock);
+for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(type, unlock);
 addEventListener('click', e => { if (e.target.closest?.('button, a.btn')) sfx('click'); });

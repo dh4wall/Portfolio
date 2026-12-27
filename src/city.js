@@ -76,6 +76,22 @@ export function tower(style, x, z, w, d, h, y, round) {
 }
 export const flushWalls = () => walls.forEach((list, i) => merged(list, scene, styles[i]));
 
+export function banner(width, height, row) {
+  const g = new THREE.PlaneGeometry(width, height), uv = g.attributes.uv;
+  for (let k = 0; k < uv.count; k++) uv.setY(k, 1 - (row * 341 + (1 - uv.getY(k)) * 341) / 1024);
+  return g;
+}
+export const hoardings = [];
+const walled = [];
+function hoarding({ x, z, w, d, top }) {
+  const width = 36, height = 12, y = top - 4 - height / 2;
+  block(.6, height + 1, width + 1, 0x1a1f29, x + w / 2 + .3, y, z);
+  block(width + 1, height + 1, .6, 0x1a1f29, x, y, z + d / 2 + .3);
+  hoardings.push(banner(width, height, 0).rotateY(Math.PI / 2).translate(x + w / 2 + .65, y, z), banner(width, height, 0).translate(x, y, z + d / 2 + .65));
+  solid(x + w / 2 + .35, z, .35, width / 2, y + height / 2, y - height / 2);
+  solid(x, z + d / 2 + .35, width / 2, .35, y + height / 2, y - height / 2);
+}
+
 const neonColors = [0xff3fb4, 0x27e0ff, 0xffa526, 0x8d6bff];
 function band(x, y, z, w, d, t, c) {
   for (const s of [-1, 1]) {
@@ -151,6 +167,7 @@ for (let x = -600; x <= 600; x += 60) for (let z = -600; z <= 600; z += 60) {
     if (deco) band(x, top - .8, z, a, b, .3, 0xffc36b);
   });
   solid(x, z, w / 2, d / 2, top);
+  if (!round && !deco && top >= 36) walled.push({ x, z, w, d, top });
   const roll = Math.random();
   if (!deco && top > 30 && top < 50 && cranes < 7) { cranes++; crane(x, top, z); }
   else if (!deco && roll < .25) helipad(x, top, z, Math.min(a, b) * (round ? .68 : .9));
@@ -166,6 +183,12 @@ for (let x = -600; x <= 600; x += 60) for (let z = -600; z <= 600; z += 60) {
     beacons.push([x + a * .3, top + 14.5, z, 1, 1, 1, 0xff2010]);
   }
 }
+
+const chosen = [];
+for (const site of walled.sort((a, b) => b.x - a.x)) {
+  if (chosen.length < 12 && chosen.every(other => Math.hypot(site.x - other.x, site.z - other.z) > 150)) chosen.push(site);
+}
+chosen.forEach(hoarding);
 
 // Landmark plazas and parking aprons.
 for (const s of ME.stages) {

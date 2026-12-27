@@ -67,6 +67,7 @@ export function step(t) {
     gear = true;
     $("gear").classList.add("on");
     yaw = pitch = bank = pitchVel = rollVel = yawVel = vy = 0;
+    events.push('respawn');
   }
   if (!boom) {
     const runway = Math.abs(p.x - 420) < 19 && Math.abs(p.z) < 522;

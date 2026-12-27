@@ -3,7 +3,7 @@ import { ME } from './config.js';
 import { scene } from './scene.js';
 import { paint, noise, mat } from './materials.js';
 import { instances, merged, tinted, tiled, setAt, block, solid, boxes, parts, flats, flat, glows, beacons, lit as strip, neons } from './batch.js';
-import { sidewalk, tower, flushWalls } from './city.js';
+import { sidewalk, tower, flushWalls, banner, hoardings } from './city.js';
 import { papi, floods, beaconHead } from './airfield.js';
 import { lakes, shore, keepOff, riverSpan, bridges, deckY } from './lakes.js';
 import { animateWater, groundGeometry } from './terrain.js';
@@ -123,15 +123,13 @@ const sign = paint(1024, g => {
     g.fillText(text, 512, y + 174, 900);
   });
 });
-const hot = [], banners = [];
+const hot = [], banners = [...hoardings];
 [[-250, 200, -150, 0xe8452c], [190, 190, -300, 0x2fb8a0], [-120, 190, 300, 0x8a63d2]].forEach(([x, y, z, c], i) => {
   for (let k = 0; k < 8; k++) hot.push(tinted(new THREE.SphereGeometry(24, 6, 16, k * Math.PI / 4, Math.PI / 4), k % 2 ? 0xf6f1e6 : c, x, y, z));
   hot.push(tinted(box(7, 5, 7), 0x6b4a2e, x, y - 31, z));
   for (const s of [-3, 3]) for (const t of [-3, 3]) hot.push(tinted(box(.3, 9, .3), 0x3a2c20, x + s, y - 25, z + t));
   for (const face of [0, Math.PI]) {
-    const g = new THREE.PlaneGeometry(72, 24), uv = g.attributes.uv;
-    for (let k = 0; k < uv.count; k++) uv.setY(k, 1 - (i * 341 + (1 - uv.getY(k)) * 341) / 1024);
-    banners.push(g.rotateY(face).translate(x, y - 46, z + (face ? -.2 : .2)));
+    banners.push(banner(72, 24, i).rotateY(face).translate(x, y - 46, z + (face ? -.2 : .2)));
   }
   solid(x, z, 24, 24, y + 24, y - 34);
   solid(x, z, 36, 1, y - 34, y - 58);

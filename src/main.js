@@ -24,7 +24,7 @@ camera.layers.enable(1);
 const STEP = 1 / 60;
 const timer = new THREE.Timer();
 timer.connect(document);
-let accumulator = 0, time = 0;
+let accumulator = 0, time = 0, greeted = false;
 const before = plane.position.clone(), beforeQ = plane.quaternion.clone();
 const now = new THREE.Vector3(), nowQ = new THREE.Quaternion();
 
@@ -38,6 +38,10 @@ renderer.setAnimationLoop(stamp => {
     return;
   }
   monitor(raw, !paused);
+  if (!paused && !greeted) {
+    greeted = true;
+    sfx('intro');
+  }
   if (!paused) accumulator += delta;
   while (accumulator >= STEP && !paused) {
     before.copy(plane.position);
