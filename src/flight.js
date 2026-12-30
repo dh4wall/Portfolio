@@ -121,7 +121,11 @@ export function step(t) {
         const diff = Math.atan2(Math.sin(want - yaw), Math.cos(want - yaw));
         const near = target && Math.hypot(aim.x - p.x, aim.z - p.z) < 240 && Math.abs(diff) > 1;
         const final = approach && auto === 2;
-        const wantY = target ? target.y : final ? clamp((p.z - 460) * .2 + 3, 3, 110) : 110;
+        let wantY = target ? target.y : final ? clamp((p.z - 460) * .2 + 3, 3, 110) : 110;
+        if (!final) for (let ahead = 0; ahead <= 280; ahead += 14) {
+          const x = p.x - Math.sin(yaw) * ahead, z = p.z - Math.cos(yaw) * ahead;
+          for (const b of blocks) if (b.y1 > 80 && Math.abs(x - b.x) < b.hx + 10 && Math.abs(z - b.z) < b.hz + 10) wantY = Math.max(wantY, b.y1 + 18);
+        }
         let wantPitch = clamp((wantY - p.y) * .008 - (final ? .08 : 0), -.2, .28);
         if (final && p.y < 16) wantPitch = -.02 - (p.y - 3) * .007;
         thr = final ? clamp(.3 + ((p.y < 16 ? 1.3 : 1.45) - speed) * 1.5, 0, .9) : p.y < 100 ? 1 : .55;

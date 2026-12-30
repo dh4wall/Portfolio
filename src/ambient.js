@@ -2,7 +2,11 @@ import * as THREE from 'three';
 import { ME } from './config.js';
 import { inRiver, deckY } from './lakes.js';
 import { scene } from './scene.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { route } from './route.js';
+import { streets } from './city.js';
 import { tinted, merged, setAt } from './batch.js';
+import { fit } from './fit.js';
 
 const hdr = (r, g, b) => new THREE.Color(r, g, b);
 const glowing = new THREE.MeshBasicMaterial({ vertexColors: true });
@@ -30,40 +34,48 @@ function rgba(g, alpha, fade) {
   g.setAttribute('color', new THREE.BufferAttribute(data, 4));
   return g;
 }
+function profile(points, width, hex) {
+  const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
+  const g = new THREE.ExtrudeGeometry(shape, { depth: width, bevelSize: .15, bevelThickness: .18, bevelSegments: 2 });
+  return tinted(mergeVertices(g.translate(0, 0, -width / 2)), hex, 0, 0, 0, 0, -Math.PI / 2);
+}
+function shaded(g) {
+  const c = g.attributes.color, n = g.attributes.normal;
+  for (let i = 0; i < c.count; i++) {
+    const k = .45 + .55 * Math.max(0, n.getY(i)) + .2 * Math.abs(n.getX(i));
+    c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k);
+  }
+  return g;
+}
 function vehicle(width, long, parts) {
   const nose = -long / 2;
   const beam = new THREE.PlaneGeometry(1, 8, 1, 4).rotateX(-Math.PI / 2).translate(0, .38, nose - 4);
   const p = beam.attributes.position;
   for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) * (p.getZ(i) < nose - 4 ? 3.4 : 2.2));
-  const solid = [...parts];
+  const solid = parts.map(shaded);
   for (const s of [-1, 1]) {
     for (const z of [-long * .32, long * .32]) solid.push(box(.3, .9, 1.2, 0x0b0c10, s * (width / 2 - .1), .75, z));
     solid.push(box(.6, .4, .15, hdr(4, 3.6, 2.6), s * width * .3, 1.3, nose), box(.6, .35, .15, hdr(2.6, .12, .08), s * width * .3, 1.3, -nose));
   }
   return [...solid.map(g => rgba(g, 1)), rgba(tinted(beam, hdr(.2, .17, .11)), 0, z => Math.max(0, 1 - (nose - z) / 8))];
 }
-const sedan = c => vehicle(2.7, 6.7, [box(2.7, 1.1, 6.7, c, 0, 1.25, 0), box(2.45, .55, 3.2, 0x1a222c, 0, 2.05, .3), box(2.5, .12, 2.6, c, 0, 2.38, .35)]);
+const sedan = c => vehicle(2.7, 6.7, [profile([[-3.2, .8], [-3.2, 1.45], [-1.7, 1.7], [-.7, 2.5], [1.2, 2.5], [2.3, 1.85], [3.2, 1.7], [3.2, .8]], 2.35, c), profile([[-1.25, 1.8], [-.6, 2.35], [1.15, 2.35], [1.85, 1.8]], 2.65, 0x101820)]);
 const kinds = [sedan(0xaab2bd), sedan(0x9a4a45), sedan(0xc9bc98), vehicle(2.9, 9.2, [box(2.9, 2.5, 6.4, 0x8892a0, 0, 2, 1.4), box(2.9, 2, 2.6, 0x46607c, 0, 1.75, -3.3)])];
 const kindOf = i => i % 6 === 5 ? 3 : i % 3;
 const slots = [0, 0, 0, 0];
 const slot = Array.from({ length: 120 }, (_, i) => slots[kindOf(i)]++);
 const fleets = kinds.map((parts, k) => fleet(parts, slots[k], carMaterial));
-const lanes = [];
-for (let road = -630; road <= 630; road += 60) {
-  if (Math.abs(road) > 70 && !(road > 300 && road < 490)) lanes.push([road, true]);
-  if (Math.abs(road) > 260) lanes.push([road, false]);
+// Every fourth car uses the flyover; the rest are spread over the streets by length.
+const lengths = streets.map(r => r.curve.getLength()), sum = lengths.reduce((a, b) => a + b);
+function pickStreet(k) {
+  let at = (k * .618) % 1 * sum;
+  return streets[lengths.findIndex(l => (at -= l) < 0)];
 }
-const traffic = Array.from({ length: 120 }, (_, i) => ({ lane: lanes[i * 7 % lanes.length], at: Math.random() * 1240 - 620, way: i % 2 ? 1 : -1, speed: .2 + Math.random() * .2 }));
-// East-west lanes cross only on the bridge streets and stop short of the airport.
-traffic.forEach(car => {
-  const [z, vertical] = car.lane;
-  if (vertical) return;
-  const b = Math.abs(z) === 390 ? 270 : -80;
-  Object.assign(car, { mid: (b - 620) / 2, span: (b + 620) / 2, at: (Math.random() - .5) * (b + 620) });
+const flyover = { curve: route, closed: false };
+const traffic = Array.from({ length: 120 }, (_, i) => {
+  const road = i % 4 === 1 ? flyover : pickStreet(i);
+  return { road, length: road.curve.getLength(), lane: road === flyover ? 4 : 2.8, u: Math.random(), way: i % 2 ? 1 : -1, speed: .2 + Math.random() * .2 };
 });
-// Every tenth car shuttles over the centre bridge.
-traffic.forEach((car, i) => { if (i % 10 === 0) Object.assign(car, { lane: [-30, false], mid: 0, span: 100, at: Math.random() * 200 - 100 }); });
-
 
 // Two airliners crossing high and far away.
 const liners = fleet([box(5, 5, 46, 0x6d778a, 0, 0, 0), box(48, .8, 8, 0x555e70, 0, 0, 2), box(18, .6, 4, 0x555e70, 0, 1, 20), box(.6, 9, 6, 0x555e70, 0, 5, 20)], 2);
@@ -84,7 +96,30 @@ function cruise(time, dummy) {
   liners.instanceMatrix.needsUpdate = flashers.instanceMatrix.needsUpdate = true;
 }
 
-export const setDensity = high => fleets.forEach((mesh, k) => { mesh.count = slot.filter((_, i) => i < (high ? 120 : 50) && kindOf(i) === k).length; });
+// GLB traffic, one InstancedMesh per template mesh. Empty until a model loads.
+const models = kinds.map(() => []);
+export const setDensity = high => fleets.forEach((mesh, k) => {
+  mesh.count = slot.filter((_, i) => i < (high ? 120 : 50) && kindOf(i) === k).length;
+  models[k].forEach(m => { m.count = mesh.count; });
+});
+// Both GLBs already face +Z. kindList: 0-2 are sedans, 3 is the truck.
+export function useVehicle(model, kindList, height) {
+  const template = fit(model, height), meshes = [];
+  template.updateMatrixWorld(true);
+  template.traverse(o => { if (o.isMesh) meshes.push(o); });
+  const shapes = meshes.map(o => [o.geometry.clone().applyMatrix4(o.matrixWorld), o.material]);
+  for (const k of kindList) {
+    models[k] = shapes.map(([geometry, material]) => {
+      const mesh = new THREE.InstancedMesh(geometry, material, slots[k]);
+      mesh.count = fleets[k].count;
+      mesh.frustumCulled = false;
+      mesh.layers.set(1);
+      scene.add(mesh);
+      return mesh;
+    });
+    fleets[k].visible = false;
+  }
+}
 
 const rotorSpots = [[11, 44, 0], [0, 67, -6], [0, 73, 0], [0, 120, 0], [0, 107, 0]];
 const rotors = fleet([box(9, .5, .5, 0x9aa0a8, 0, 0, 0), box(1, 1, 1, hdr(4, 2, .3), 4.8, 0, 0), box(1, 1, 1, hdr(.3, 2, 4), -4.8, 0, 0)], ME.stages.length);
@@ -167,15 +202,24 @@ function updateTrails(plane, strength) {
 const dummy = new THREE.Object3D();
 export function stepAmbient(time, plane, banking) {
   traffic.forEach((car, i) => {
-    car.at += car.speed * car.way;
-    const span = car.span ?? 620;
-    if (Math.abs(car.at) > span) car.at = -span * car.way;
-    const [road, vertical] = car.lane, side = road + (vertical ? -car.way : car.way) * 2.4;
-    const along = car.at + (car.mid ?? 0);
-    dummy.position.set(vertical ? side : along, vertical ? 0 : deckY(along, side), vertical ? along : side);
-    dummy.rotation.set(0, vertical ? (car.way > 0 ? Math.PI : 0) : -car.way * Math.PI / 2, 0);
+    const { curve, closed } = car.road;
+    car.u += car.speed * car.way / car.length;
+    if (closed) car.u = (car.u + 1) % 1;
+    else if (car.u < 0 || car.u > 1) { // U-turn at the end of an open road
+      car.u = THREE.MathUtils.clamp(car.u, 0, 1);
+      car.way = -car.way;
+    }
+    const at = curve.getPointAt(car.u), ahead = curve.getTangentAt(car.u);
+    const x = at.x - ahead.z * car.way * car.lane, z = at.z + ahead.x * car.way * car.lane;
+    dummy.position.set(x, car.road === flyover ? at.y + .2 : deckY(x, z), z);
+    dummy.rotation.set(Math.asin(ahead.y * car.way), Math.atan2(-ahead.x * car.way, -ahead.z * car.way), 0, 'YXZ');
     dummy.updateMatrix();
     fleets[kindOf(i)].setMatrixAt(slot[i], dummy.matrix);
+    // The procedural cars face -Z and the GLBs face +Z.
+    dummy.rotation.y += Math.PI;
+    dummy.rotation.x *= -1;
+    dummy.updateMatrix();
+    for (const mesh of models[kindOf(i)]) mesh.setMatrixAt(slot[i], dummy.matrix);
   });
   ME.stages.forEach((s, i) => {
     const [x, y, z] = rotorSpots[i];
@@ -192,7 +236,7 @@ export function stepAmbient(time, plane, banking) {
     }
     setAt(puffs, i, b.p.x, b.p.y, b.p.z, b.life <= 0 ? 0 : b.spark ? .25 : .6 + (1 - b.life) * 2.5);
   });
-  fleets.forEach(mesh => { mesh.instanceMatrix.needsUpdate = true; });
+  [...fleets, ...models.flat()].forEach(mesh => { mesh.instanceMatrix.needsUpdate = true; });
   rotors.instanceMatrix.needsUpdate = puffs.instanceMatrix.needsUpdate = true;
   cruise(time, dummy);
   updateTrails(plane, banking);

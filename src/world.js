@@ -162,25 +162,7 @@ const runway = mat('runway', { ...noise('runway'), roughness: .95, metalness: 0 
 const lawn = new THREE.Mesh(groundGeometry, grass);
 lawn.receiveShadow = true;
 scene.add(lawn);
-const roads = [[366, .35, 200, 80, .3, 16]];
-// Roads stop at the lake shores and the airfield fence.
-function open(blocked) {
-  const runs = [];
-  let from = null;
-  for (let t = -630; t <= 632; t += 2) {
-    const clear = t <= 630 && !blocked(t);
-    if (clear) from ??= t;
-    else if (from !== null) {
-      runs.push([(from + t - 2) / 2, t - 2 - from]);
-      from = null;
-    }
-  }
-  return runs;
-}
-for (let i = -630; i <= 630; i += 60) {
-  for (const [mid, len] of open(t => keepOff(i, t))) { roads.push([i, .1, mid, 10, .2, len]); for (const s of [-4.4, 4.4]) flat(i + s, .31, mid, .18, len); }
-  for (const [mid, len] of open(t => keepOff(t, i))) { roads.push([mid, .2, i, len, .2, 10]); for (const s of [-4.4, 4.4]) flat(mid, .32, i + s, len, .18); }
-}
+export const roads = [[366, .35, 200, 80, .3, 16]];
 tiled(roads, road, 12);
 tiled([[420, .3, 0, 36, .5, 1040]], runway, 14);
 merged(flats, scene, mat('paint', { color: 0xe8e8e0, metalness: 0 })).castShadow = false;
@@ -208,10 +190,9 @@ const pool = paint(64, g => {
   g.fillStyle = fade;
   g.fillRect(0, 0, 64, 64);
 });
-const pools = glows.filter(g => g[6] === 0xffc878).map(([x, , z]) => [x - 2.3, .45, z, 1, 1, 1]);
+const pools = glows.filter(g => g[6] === 0xffc878).map(([x, , z]) => [x, .45, z, 1, 1, 1]);
 floods.forEach(([x, z]) => pools.push([x, .66, z, 2.4, 1, 2.4]));
 lamps2.forEach(([x, , z]) => pools.push([x, .5, z, .5, 1, .5]));
-for (let x = -570; x <= 630; x += 60) for (let z = -570; z <= 630; z += 60) if (!keepOff(x, z)) pools.push([x, .46, z, 1, 1, .7]);
 instances(new THREE.PlaneGeometry(9, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: pool, color: 0xffa850, transparent: true, opacity: .12, blending: THREE.AdditiveBlending, depthWrite: false, fog: true, onBeforeCompile: s => { s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', 'gl_FragColor.rgb *= exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);'); } }), pools, false, false);
 
 // Each beacon blinks on its own phase.

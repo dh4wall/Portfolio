@@ -9,9 +9,10 @@ import { fogFor, cloudUniforms } from './atmosphere.js';
 import { setWater } from './terrain.js';
 import { setDensity } from './ambient.js';
 
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: /^((?!chrome|android).)*safari/i.test(navigator.userAgent) ? 0 : 4 }));
+export const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: /^((?!chrome|android).)*safari/i.test(navigator.userAgent) ? 0 : 4 }));
 composer.addPass(new RenderPass(scene, camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), .24, .3, .92));
+export const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), .24, .3, .92);
+composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
 const coarse = matchMedia('(pointer: coarse)').matches;
@@ -19,7 +20,7 @@ let choice = 'auto', level = coarse ? 'low' : 'high', frames = 0, span = 0, slow
 
 export function resize() {
   const h = $('world').clientHeight;
-  const ratio = Math.min(devicePixelRatio, level === 'high' ? 1.5 : 1);
+  const ratio = Math.min(devicePixelRatio, level === 'high' ? 2 : 1);
   renderer.setPixelRatio(ratio);
   renderer.setSize(innerWidth, h, false);
   composer.setPixelRatio(ratio);

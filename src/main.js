@@ -18,6 +18,7 @@ import { drawHud, drawRadar } from './hud.js';
 import { updateClouds } from './atmosphere.js';
 import { draw, monitor, resize } from './graphics.js';
 import { loadAssets } from './assets.js';
+import { cinematic } from './cinematic.js';
 
 scene.traverse(o => { if (o.isMesh && !o.userData.reflect) o.layers.set(1); });
 camera.layers.enable(1);
@@ -90,6 +91,7 @@ renderer.setAnimationLoop(stamp => {
   drawRadar(p, flight.yaw, marks, rings, target, time);
   const turbulence = flight.windy && !flight.ground && !flight.boom ? Math.min(1, Math.max(0, (p.y - 170) / 60)) : 0;
   updateAudio({ running: flight.engine && !flight.boom, thr: flight.thr, speed: flight.speed, turbulence, paused, jet: plane.userData.jet, stall: flight.isStalling(), crippled: flight.isCrippled() });
+  cinematic(plane, flight.speed, time, paused ? 0 : delta, flight.gear);
   draw();
   debugStats(renderer, delta);
   plane.position.copy(now);

@@ -10,6 +10,8 @@ const tinted = (g, c, x = 0, ...r) => N(g, c, x + X, ...r);
 const shift = list => ({ push: ([x, ...r]) => list.push([x + X, ...r]) });
 const glows = shift(G), beacons = shift(C);
 import { paint, mat } from './materials.js';
+import { scene } from './scene.js';
+import { fit } from './fit.js';
 
 export const papi = [0, 1, 2, 3].map(i => glows.push([-23 - i * 3, 1.2, 150, 1, 1, 1, 0xffffff]) - 1);
 for (let z = -L; z <= L; z += 20) for (const x of [-19, 19]) glows.push([x, .9, z, .4, .4, .4, Math.abs(z) === L ? 0x30ff60 : 0xfff0c0]);
@@ -20,17 +22,40 @@ for (const end of [-1, 1]) {
   for (const [z, w] of [[L - 70, 2], [L - 100, 4.5], [L - 130, 1.2]]) for (const side of [-1, 1]) flat(side * 7, .6, end * z, w, 14);
 }
 
-for (const z of [186, 214]) {
-  block(44, 20, 1.5, 0x8d96a3, -75, 10, z);
-  for (let x = -96; x <= -54; x += 3) block(.6, 20, 2.2, 0x6f7885, x, 10, z);
+// Hangar: kept as the fallback until airport_building.glb loads.
+const piece = (w, h, d, c, x, y, z) => tinted(new THREE.BoxGeometry(w, h, d), c, x, y, z);
+const shell = [piece(46, 1.5, 46, 0x9a4034, -75, 20.5, 200)];
+for (const z of [178, 222]) {
+  shell.push(piece(44, 20, 1.5, 0x8d96a3, -75, 10, z));
+  for (let x = -96; x <= -54; x += 3) shell.push(piece(.6, 20, 2.2, 0x6f7885, x, 10, z));
   solid(-75, z, 22, .75, 20);
 }
 for (let x = -96; x <= -54; x += 10.5) {
-  for (const z of [187.6, 212.4]) block(.8, 20, .8, 0x4a4f57, x, 10, z);
-  block(.8, .8, 26, 0x4a4f57, x, 19.3, 200);
+  for (const z of [179.6, 220.4]) shell.push(piece(.8, 20, .8, 0x4a4f57, x, 10, z));
+  shell.push(piece(.8, .8, 42, 0x4a4f57, x, 19.3, 200));
 }
-block(46, 1.5, 31, 0x9a4034, -75, 20.5, 200);
-solid(-75, 200, 23, 15.5, 21.25, 19.75);
+const hangar = merged(shell);
+solid(-75, 200, 23, 23, 21.25, 17);
+solid(-97, 200, .75, 22, 20);
+export function useHangar(model) {
+  model.scale.setScalar(1.75);
+  model.position.set(X - 70, 0, 200);
+  model.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = o.receiveShadow = true;
+    o.layers.set(1);
+    o.material.side = THREE.DoubleSide;
+  });
+  scene.add(model);
+  hangar.visible = false;
+}
+export function useTerminal(model) {
+  const house = fit(model, 20, 40);
+  house.position.set(590, 0, 262);
+  scene.add(house);
+  const { x, y, z } = house.userData.size;
+  solid(170, 262, x / 2, z / 2, y);
+}
 block(.4, 14, .4, 0xdddddd, -40, 7, 165);
 
 // Perimeter fence: [x1, z1, x2, z2] runs, open at the runway ends and the west gate.

@@ -4,7 +4,11 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { ASSET_VERSION, OPTIONAL_ASSETS } from './config.js';
 import { renderer } from './scene.js';
 import { surfaces } from './world.js';
-import { useModel } from './plane.js';
+import { useCity } from './buildings.js';
+import { useCop } from './cinematic.js';
+import { useTerminal, useHangar } from './airfield.js';
+import { useLandmark, useFerrisWheel } from './city.js';
+import { useVehicle } from './ambient.js';
 
 export const manager = new THREE.LoadingManager();
 const base = import.meta.env.BASE_URL;
@@ -27,10 +31,16 @@ async function optional(path, use) {
 export function loadAssets() {
   const gltf = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder);
   const jobs = [];
-  jobs.push(optional('models/plane.glb', async blob => {
-    const model = await gltf.parseAsync(await blob.arrayBuffer(), `${base}models/`);
-    useModel(model.scene);
+  const model = (file, use) => jobs.push(optional(`models/${file}`, async blob => {
+    use((await gltf.parseAsync(await blob.arrayBuffer(), `${base}models/`)).scene);
   }));
+  model('cop_car.glb', useCop);
+  model('city.glb', city => { useLandmark(city); useCity(city); });
+  model('hangar.glb', useHangar);
+  model('airport_building.glb', useTerminal);
+  model('ferris_wheel (1).glb', useFerrisWheel);
+  model('classic_muscle_car.glb', car => useVehicle(car, [0, 1, 2], 2.1));
+  model('truck.glb', truck => useVehicle(truck, [3], 3.8));
   const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const slots = { albedo: 'map', roughness: 'roughnessMap', normal: 'normalMap' };
   for (const [name, materials] of Object.entries(surfaces)) {

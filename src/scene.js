@@ -11,7 +11,7 @@ renderer.info.autoReset = false;
 export const scene = new THREE.Scene();
 export const camera = new THREE.PerspectiveCamera(65, 1, 1, 4500);
 scene.add(new THREE.HemisphereLight(0x4d6fae, 0x30352c, .62));
-export const sun = new THREE.DirectionalLight(0xa6c2ff, 1.65);
+export const sun = new THREE.DirectionalLight(0xb4ccff, 2.5);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -250, right: 250, top: 250, bottom: -250, near: 1, far: 1200 });

@@ -13,5 +13,5 @@ export const $ = id => document.getElementById(id);
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const ASSET_VERSION = '1';
 // Optional files present in public/, e.g. "models/plane.glb".
-export const OPTIONAL_ASSETS = [];
+export const OPTIONAL_ASSETS = ['models/city.glb','models/hangar.glb','models/airport_building.glb','models/ferris_wheel (1).glb','models/classic_muscle_car.glb','models/truck.glb','textures/asphalt_albedo.webp','textures/asphalt_normal.webp','textures/asphalt_roughness.webp','textures/concrete_albedo.webp','textures/concrete_normal.webp','textures/concrete_roughness.webp','textures/grass_albedo.webp','textures/grass_normal.webp','textures/grass_roughness.webp','textures/sky.hdr'];
 export const events = [];

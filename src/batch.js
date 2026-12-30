@@ -6,8 +6,9 @@ import { mat } from './materials.js';
 const dummy = new THREE.Object3D();
 const color = new THREE.Color();
 
-export function setAt(mesh, i, x, y, z, sx = 1, sy = sx, sz = sx) {
+export function setAt(mesh, i, x, y, z, sx = 1, sy = sx, sz = sx, yaw = 0) {
   dummy.position.set(x, y, z);
+  dummy.rotation.set(0, yaw, 0);
   dummy.scale.set(sx, sy, sz);
   dummy.updateMatrix();
   mesh.setMatrixAt(i, dummy.matrix);
@@ -16,9 +17,10 @@ export function setAt(mesh, i, x, y, z, sx = 1, sy = sx, sz = sx) {
 export function instances(geometry, material, items, cast = true, receive = true) {
   const mesh = new THREE.InstancedMesh(geometry, material, items.length);
   items.forEach(([x, y, z, sx, sy, sz, c], i) => {
-    setAt(mesh, i, x, y, z, sx, sy, sz);
+    setAt(mesh, i, x, y, z, sx, sy, sz, items[i].yaw);
     if (c !== undefined) mesh.setColorAt(i, color.set(c));
   });
+  mesh.userData.items = items;
   mesh.castShadow = cast;
   mesh.receiveShadow = receive;
   mesh.computeBoundingSphere();
