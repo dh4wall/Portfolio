@@ -1,2 +1,6 @@
 - Plane by osmosikum, CC BY 4.0: https://sketchfab.com/3d-models/plane-cedc8a07370747f7b0d14400cdf2faf9
+- Classic Muscle Car: https://sketchfab.com/3d-models/classic-muscle-car-641efc889e5f4543bae51d0922e6f4b3
+- Airport Building: https://sketchfab.com/3d-models/airport-building-31f007ca421840509221c3c7a1db8622
+- Ferris Wheel: https://sketchfab.com/3d-models/ferris-wheel-09cc7c3403f9487ca0af0978f4e1274e
+- Airport Hangar: https://sketchfab.com/3d-models/airport-hangar-639543b61c264ffeb923f9d3f5c758ee
 - City pack: add the author and link here

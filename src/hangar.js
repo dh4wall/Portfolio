@@ -5,6 +5,7 @@ import { hold } from './ui.js';
 import { renderer, scene } from './scene.js';
 import { plane, setAircraft } from './plane.js';
 import { sfx } from './audio.js';
+import { fit } from './fit.js';
 import * as flight from './flight.js';
 
 const fleet = [
@@ -36,20 +37,41 @@ const solid = (color, extra) => new THREE.MeshStandardMaterial({ color, roughnes
 const unlit = (r, g, b, extra) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b), ...extra });
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 
+const shell = new THREE.Group();
+bay.add(shell);
+let bayModel = null;
+export function useBayHangar(model) {
+  model.traverse(o => {
+    if (/collider/i.test(o.name)) o.visible = false;
+    else if (o.isMesh) {
+      o.material.transparent = false;
+      o.material.depthWrite = true;
+      o.material.alphaTest = .5;
+      o.material.side = THREE.DoubleSide;
+      o.material.needsUpdate = true;
+    }
+  });
+  model.rotation.y = -Math.PI / 2;
+  bayModel = fit(model, 48, 125);
+  bayModel.position.set(0, 0, -5);
+  bay.add(bayModel);
+  shell.visible = false;
+}
+
 function room() {
   const floor = add(new THREE.PlaneGeometry(120, 160), solid(0x262b34, { roughness: .55, metalness: .3 }), 0, 0, 40);
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   const wall = solid(0x222a3a), steel = solid(0x4a5468, { metalness: .6, roughness: .45 });
-  add(box(112, 40, 1), wall, 0, 20, -36);
+  add(box(112, 40, 1), wall, 0, 20, -36, shell);
   for (const s of [-1, 1]) {
-    add(box(1, 22, 78), wall, s * 56, 11, 3);
-    for (let z = -35; z <= 40; z += 15) add(box(1.6, 22, 1.6), steel, s * 55, 11, z);
-    add(box(.4, .5, 76), unlit(.3, 1.6, 2), s * 54.8, 6, 3);
+    add(box(1, 22, 78), wall, s * 56, 11, 3, shell);
+    for (let z = -35; z <= 40; z += 15) add(box(1.6, 22, 1.6), steel, s * 55, 11, z, shell);
+    add(box(.4, .5, 76), unlit(.3, 1.6, 2), s * 54.8, 6, 3, shell);
   }
   for (let z = -35; z <= 40; z += 15) {
-    add(new THREE.TorusGeometry(55, .7, 6, 48, Math.PI), steel, 0, 8, z).scale.y = .55;
-    for (const x of [-24, 0, 24]) add(box(9, .3, 1.2), unlit(2, 1.9, 1.6), x, 35, z);
+    add(new THREE.TorusGeometry(55, .7, 6, 48, Math.PI), steel, 0, 8, z, shell).scale.y = .55;
+    for (const x of [-24, 0, 24]) add(box(9, .3, 1.2), unlit(2, 1.9, 1.6), x, 35, z, shell);
   }
   // Painted taxi lines.
   for (const x of [-30, 0, 30]) add(box(.5, .05, 70), unlit(.55, .4, .05), x, .03, 2);

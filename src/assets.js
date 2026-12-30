@@ -7,6 +7,7 @@ import { surfaces } from './world.js';
 import { useCity } from './buildings.js';
 import { useCop } from './cinematic.js';
 import { useTerminal, useHangar } from './airfield.js';
+import { useBayHangar } from './hangar.js';
 import { useLandmark, useFerrisWheel } from './city.js';
 import { useVehicle } from './ambient.js';
 
@@ -36,7 +37,7 @@ export function loadAssets() {
   }));
   model('cop_car.glb', useCop);
   model('city.glb', city => { useLandmark(city); useCity(city); });
-  model('hangar.glb', useHangar);
+  model('airport_hangar.glb', model => { useHangar(model); useBayHangar(model.clone()); });
   model('airport_building.glb', useTerminal);
   model('ferris_wheel (1).glb', useFerrisWheel);
   model('classic_muscle_car.glb', car => useVehicle(car, [0, 1, 2], 2.1));

@@ -38,15 +38,19 @@ const hangar = merged(shell);
 solid(-75, 200, 23, 23, 21.25, 17);
 solid(-97, 200, .75, 22, 20);
 export function useHangar(model) {
-  model.scale.setScalar(1.75);
-  model.position.set(X - 70, 0, 200);
   model.traverse(o => {
-    if (!o.isMesh) return;
-    o.castShadow = o.receiveShadow = true;
-    o.layers.set(1);
-    o.material.side = THREE.DoubleSide;
+    if (/collider/i.test(o.name)) o.visible = false;
+    else if (o.isMesh) {
+      o.material.transparent = false;
+      o.material.depthWrite = true;
+      o.material.alphaTest = .5;
+      o.material.side = THREE.DoubleSide;
+      o.material.needsUpdate = true;
+    }
   });
-  scene.add(model);
+  const fitted = fit(model, 24, 52);
+  fitted.position.set(X - 70, 0, 200);
+  scene.add(fitted);
   hangar.visible = false;
 }
 export function useTerminal(model) {
